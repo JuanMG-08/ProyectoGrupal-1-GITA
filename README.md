@@ -15,8 +15,7 @@ Vamos a tener que usar varios diccionarios, algunos los crean y otros los usan. 
 
 Yo he estado viendo varias alternativas (con Claude) y la que más me ha gustado es la siguiente manera (a ver que os parece):
 
-(Meteos dentro del archivo para ver bien el formato).
-
+```python
 catalogo = {
     "miVida": {"Genero": "Blue", "Artista": "Pablo"},
     "Maxibo": {"Genero": "Pop", "Artista": "DadyYankee"},
@@ -25,4 +24,4 @@ catalogo = {
 preferencias = {"Genero": "Blue", "Artista": "Pablo"} 
 
 pesos = {"Genero": 0.5, "Artista": 1}
-
+```
