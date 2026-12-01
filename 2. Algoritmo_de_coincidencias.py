@@ -1,6 +1,5 @@
 #Juan
 
-
 preferencias = {"Genero": "Blue", "Artista": "Pablo"}
 
 catalogo = {                                                #Ejemplos
@@ -27,3 +26,4 @@ def crearPlaylist(catalogo_, preferencias_, pesos_):    #Creo una función para 
     return Playlist
 
 print(crearPlaylist(catalogo, preferencias, pesos))      #Para probar
+
