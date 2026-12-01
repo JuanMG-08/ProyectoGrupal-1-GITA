@@ -7,3 +7,18 @@ Normas: (añadan sus ideas)
 
 3. Apliquen las Best Practices. (puesto que esto ya no es un código solo para uno mismo)
    Aquí tienen una guía: https://gist.github.com/ruimaranhao/4e18cbe3dad6f68040c32ed6709090a3
+
+Recomendaciones:
+Vamos a tener que usar varios diccionarios, algunos los crean y otros los usan. Así que nos tenemos que poner de acuerdo en qué formato tendrán.
+
+Yo he estado viendo varias alternativas (con Claude) y la que más me ha gustado es la siguiente manera (a ver que os parece):
+
+catalogo = {
+    "miVida": {"Genero": "Blue", "Artista": "Pablo"},
+    "Maxibo": {"Genero": "Pop", "Artista": "DadyYankee"},
+}
+
+preferencias = {"Genero": "Blue", "Artista": "Pablo"} 
+
+pesos = {"Genero": 0.5, "Artista": 1}
+
