@@ -5,7 +5,7 @@ from spotipy.oauth2 import SpotifyOAuth
 from spotipy.cache_handler import MemoryCacheHandler
 load_dotenv()   # Carga las claves client_id y client_secret desde el archivo .env
 
-def crear_playlist(canciones, nombreplaylist="Mi Playlist de Python"):
+def Playlist_a_Spotify(canciones, nombreplaylist="Mi Playlist de Python"):
     # Iniciar sesión en Spotify
     sp = spotipy.Spotify(
         auth_manager=SpotifyOAuth(
