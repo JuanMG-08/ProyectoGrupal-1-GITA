@@ -5,7 +5,7 @@ from spotipy.oauth2 import SpotifyOAuth
 from spotipy.cache_handler import MemoryCacheHandler
 load_dotenv()   # Carga las claves client_id y client_secret desde el archivo .env
 
-def Playlist_a_Spotify(canciones, nombreplaylist="Mi Playlist de Python"):
+def Playlist_a_Spotify(canciones, nombrePlaylist="Mi Playlist de Python"):
     # Iniciar sesión en Spotify
     sp = spotipy.Spotify(
         auth_manager=SpotifyOAuth(
@@ -22,7 +22,7 @@ def Playlist_a_Spotify(canciones, nombreplaylist="Mi Playlist de Python"):
 
     # Crear la playlist (vacía)
     playlist = sp.current_user_playlist_create(
-        name="Mi Playlist desde Python",
+        name= nombrePlaylist,
         public=False,                        #No la vuelve privada realmente, pero no se muestra en tu usuario, para hacerla privada de verdad hay que hacerlo manualmente
         description="Playlist generada automáticamente",
     )
