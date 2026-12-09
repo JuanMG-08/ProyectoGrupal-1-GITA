@@ -4,7 +4,7 @@ import csv
 def construirCatalogoDesdeCsv(nombre_archivo_csv="tracks.csv"):    # Función que lee el CSV y devuelve el diccionario 'catalogo'
     diccionario_catalogo = {}                                      # Diccionario final donde se guardarán todas las canciones
 
-    with open(nombre_archivo_csv, mode="r", encoding="utf-8") as archivo_csv_spotify:   # Abre 'tracks.csv' permitiendo tildes y eñes
+    with open(nombre_archivo_csv, mode="r", encoding="utf-8") as archivo_csv_spotify:   # Abre tracks.csv permitiendo tildes y eñes
         lector_filas_csv = csv.DictReader(archivo_csv_spotify)                          # Lee cada fila del CSV usando los nombres de sus columnas
 
         for fila_cancion_csv in lector_filas_csv:                  # Recorre una a una cada canción (fila) del archivo CSV
