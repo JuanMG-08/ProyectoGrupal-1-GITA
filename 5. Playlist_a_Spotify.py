@@ -30,7 +30,7 @@ def Playlist_a_Spotify(canciones, nombrePlaylist="Mi Playlist de Python"):
     # Convertir cada ID en una URI y añadirlas a la playlist, que es basicamente añadirle spotify:track: a cada id
     uris = ["spotify:track:"+ i for i in canciones]
 
-    for c in range(0:len(canciones):100):
+    for c in range(0,len(canciones),100):
         sp.playlist_add_items(playlist["id"], uris[c:c+100])
 
     # Mostrar el enlace
