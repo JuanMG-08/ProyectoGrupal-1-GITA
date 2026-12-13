@@ -231,8 +231,51 @@ def CrearPreferencias(datos):
     progreso = ttk.Label(panel, text="")
     progreso.pack(anchor="w", pady=(0, 5))
 
-    lista_canciones = ttk.Frame(panel)
-    lista_canciones.pack(fill="both", expand=True)
+    # Crea el área desplazable para las tarjetas.
+    contenedor_lista = ttk.Frame(panel)
+    contenedor_lista.pack(fill="both", expand=True)
+
+    lienzo = tk.Canvas(contenedor_lista, highlightthickness=0)
+    barra_desplazamiento = ttk.Scrollbar(
+        contenedor_lista,
+        orient="vertical",
+        command=lienzo.yview
+    )
+
+    lienzo.configure(yscrollcommand=barra_desplazamiento.set)
+
+    barra_desplazamiento.pack(side="right", fill="y")
+    lienzo.pack(side="left", fill="both", expand=True)
+
+    lista_canciones = ttk.Frame(lienzo)
+    ventana_lista = lienzo.create_window(
+        (0, 0),
+        window=lista_canciones,
+        anchor="nw"
+    )
+
+    def actualizar_area_desplazable(event=None):
+        lienzo.configure(scrollregion=lienzo.bbox("all"))
+
+    def ajustar_ancho_tarjetas(event):
+        lienzo.itemconfigure(ventana_lista, width=event.width)
+
+    lista_canciones.bind("<Configure>", actualizar_area_desplazable)
+    lienzo.bind("<Configure>", ajustar_ancho_tarjetas)
+
+    # Permite desplazarse con la rueda del ratón.
+    def desplazar_rueda(event):
+        lienzo.yview_scroll(int(-event.delta / 120), "units")
+
+    def desplazar_rueda_linux_arriba(event):
+        lienzo.yview_scroll(-1, "units")
+
+    def desplazar_rueda_linux_abajo(event):
+        lienzo.yview_scroll(1, "units")
+
+    lienzo.bind_all("<MouseWheel>", desplazar_rueda)
+    lienzo.bind_all("<Button-4>", desplazar_rueda_linux_arriba)
+    lienzo.bind_all("<Button-5>", desplazar_rueda_linux_abajo)
 
     boton_siguiente = ttk.Button(panel, text="Enviar valoraciones")
     boton_siguiente.pack(anchor="e", pady=(5, 0))
@@ -272,7 +315,7 @@ def CrearPreferencias(datos):
             text="Te gusta" if gusta else "No te gusta"
         )
 
-        # Activa el botón cuando se han valorado las cinco canciones.
+        # Activa el botón cuando se han valorado todas las canciones.
         if len(valoraciones) == len(tanda_actual):
             boton_siguiente.state(["!disabled"])
 
@@ -390,7 +433,7 @@ def CrearPreferencias(datos):
                 command=lambda url=cancion["Enlace"]: webbrowser.open(url)
             ).pack(anchor="w", pady=(2, 0))
 
-            # Coloca el estado y los votos a la derecha de la tarjeta.
+            # Coloca el estado y los votos a la derecha.
             botones = ttk.Frame(contenido)
             botones.pack(side="right", padx=(5, 0))
 
@@ -415,6 +458,9 @@ def CrearPreferencias(datos):
 
         boton_siguiente.config(command=comprobar_tanda)
         boton_siguiente.state(["disabled"])
+
+        # Vuelve al inicio de la lista al cargar una tanda nueva.
+        lienzo.yview_moveto(0)
 
     # Conserva las valoraciones si el usuario cierra la ventana.
     ventana.protocol("WM_DELETE_WINDOW", ventana.destroy)
