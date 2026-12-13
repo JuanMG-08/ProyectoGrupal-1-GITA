@@ -1,4 +1,3 @@
-#Alberto
 """Recomendador por afinidad con las canciones favoritas.
 
     canciones = recomendar(catalogo, valoraciones, n=20)
@@ -96,16 +95,12 @@ def _preparar(catalogo, archivo_csv):
                 ficha[campo] = (ficha[campo] - mediana) / escala
     return fichas
 
-
 def _similitudes(a, b):
     """Similitud de 0 a 1 por grupo. None significa que no hay datos comunes."""
     resultado = {}
     for nombre in ("Genero", "Artista"):
         x, y = a[nombre], b[nombre]
-        if not x or not y:
-            resultado[nombre] = None
-        else:
-            resultado[nombre] = len(x & y) / sqrt(len(x) * len(y))
+        resultado[nombre] = len(x & y) / sqrt(len(x) * len(y)) if x and y else None
 
     for grupo, campos in GRUPOS.items():
         distancias = [(a[c] - b[c]) ** 2 for c in campos
@@ -120,9 +115,9 @@ def _similitudes(a, b):
 def _normalizar(base):
     if set(base) - set(pesos):
         raise ValueError("Se ha indicado un grupo de características desconocido.")
-    if any(not isfinite(p) or p < 0 for p in base.values()) or sum(base.values()) <= 0:
-        raise ValueError("Los pesos deben ser finitos, no negativos y sumar más de cero.")
     total = sum(base.values())
+    if total <= 0 or any(not isfinite(p) or p < 0 for p in base.values()):
+        raise ValueError("Los pesos deben ser finitos, no negativos y sumar más de cero.")
     return {k: v / total for k, v in base.items()}
 
 
@@ -156,9 +151,7 @@ def _parecido(a, b, ponderaciones):
         if detalles[grupo] is not None:
             total += peso * detalles[grupo]
             disponible += peso
-    if disponible == 0:
-        return None
-    return total / max(disponible, 0.75)
+    return total / max(disponible, 0.75) if disponible else None
 
 
 def clasificar(catalogo, valoraciones, *, pesos_base=None, archivo_csv=None):
@@ -184,16 +177,12 @@ def clasificar(catalogo, valoraciones, *, pesos_base=None, archivo_csv=None):
         if codigo in si or codigo in no:
             continue
 
-        afinidades = []
-        for favorita in favoritas:
-            parecido = _parecido(candidata, favorita, ajustados)
-            if parecido is not None:
-                afinidades.append(parecido)
-        if not afinidades:
+        afinidades = [_parecido(candidata, favorita, ajustados) for favorita in favoritas]
+        cercanas = sorted((a for a in afinidades if a is not None), reverse=True)[:3]
+        if not cercanas:
             continue
 
         # 70 % del mejor parecido y 30 % de la media de los tres mejores disponibles.
-        cercanas = sorted(afinidades, reverse=True)[:3]
         nota = 0.7 * cercanas[0] + 0.3 * sum(cercanas) / len(cercanas)
 
         # Si hay varias ediciones, conservar la que obtenga mejor nota.
