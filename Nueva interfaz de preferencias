@@ -1,4 +1,5 @@
 
+
 import json #carga herramientas para leer JSON que devuelve Spotify al consultar una portada
 import random
 import tkinter as tk
