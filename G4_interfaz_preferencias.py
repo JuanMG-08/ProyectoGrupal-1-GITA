@@ -1,6 +1,6 @@
 #Jairo
 
-import json
+import json #carga herramientas para leer 
 import random
 import tkinter as tk
 import urllib.request
