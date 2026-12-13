@@ -1,0 +1,60 @@
+import random
+import tkinter as tk
+import webbrowser
+from tkinter import messagebox
+
+OBJETIVO = 5  # canciones que tienen que gustar antes de parar
+
+
+def pedir_valoraciones(catalogo):
+    resultados = {"gustan": [], "no_gustan": []}
+
+    # Solo las canciones que se pueden escuchar, en orden aleatorio
+    pendientes = [t for t, info in catalogo.items() if info.get("Enlace")]
+    random.shuffle(pendientes)
+
+    ventana = tk.Tk()
+    ventana.title("Descubre tu música")
+
+    if len(pendientes) < OBJETIVO:
+        messagebox.showerror("Pocas canciones",
+                             "Hacen falta al menos 5 canciones con enlace.")
+        ventana.destroy()
+        return resultados
+
+    actual = None  # la canción que se está mostrando
+
+    etiqueta_progreso = tk.Label(ventana)
+    etiqueta_titulo = tk.Label(ventana, font=("Arial", 14, "bold"), wraplength=400)
+    etiqueta_artista = tk.Label(ventana)
+
+    def mostrar_siguiente():
+        nonlocal actual
+        if len(resultados["gustan"]) >= OBJETIVO or not pendientes:
+            ventana.destroy()
+            return
+        actual = pendientes.pop()
+        info = catalogo[actual]
+        etiqueta_progreso.config(
+            text=f"Te gustan {len(resultados['gustan'])} de {OBJETIVO}")
+        etiqueta_titulo.config(text=actual)
+        etiqueta_artista.config(text="Artista: " + info.get("Artista", "Desconocido"))
+
+    def valorar(gusta):
+        clave = "gustan" if gusta else "no_gustan"
+        resultados[clave].append(actual)
+        mostrar_siguiente()
+
+    def escuchar():
+        webbrowser.open(catalogo[actual]["Enlace"])
+
+    etiqueta_progreso.pack(pady=5)
+    etiqueta_titulo.pack(pady=5)
+    etiqueta_artista.pack()
+    tk.Button(ventana, text="Escuchar en Spotify", command=escuchar).pack(pady=10)
+    tk.Button(ventana, text="Me gusta", command=lambda: valorar(True)).pack(side="left", padx=20, pady=10)
+    tk.Button(ventana, text="No me gusta", command=lambda: valorar(False)).pack(side="right", padx=20, pady=10)
+
+    mostrar_siguiente()
+    ventana.mainloop()
+    return resultados
