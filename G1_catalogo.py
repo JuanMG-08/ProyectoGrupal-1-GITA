@@ -1,6 +1,6 @@
 #Javi
 import csv
-path = r"C:\Users\juanm\Downloads\tracks.csv"
+path = r" # lugar donde se pega el path del archivo tracks. ej : C:\Users\juanm\Downloads\tracks.csv"
 
 def construirCatalogoDesdeCsv(nombre_archivo_csv):    # Función que lee el CSV y devuelve el diccionario 'catalogo'
     diccionario_catalogo = {}                                      # Diccionario final donde se guardarán todas las canciones
