@@ -48,7 +48,7 @@ def construirCatalogoDesdeCsv(nombre_archivo_csv):    # Función que lee el CSV 
                 "BPM": tempo_bpm_num,
                 "Tonalidad": tonalidad_musical_csv,
                 "Volumen_dB": volumen_db_num,
-                "Enlace": fila_cancion_csv.get("track.url","").strip()
+                "Enlace": fila_cancion_csv.get("track_url","").strip()
             }
 
     return diccionario_catalogo
