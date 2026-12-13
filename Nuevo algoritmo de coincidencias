@@ -1,26 +1,31 @@
-#preferencias = {"Genero": "Blue", "Artista": "Pablo"}
+from statistics import pstdev
 
-'''catalogo = {                                                #Ejemplos
-    "miVida": {"Genero": "Blue", "Artista": "Pablo"},
-    "Maxibo": {"Genero": "Pop", "Artista": "DadyYankee"},
-}'''
 
-#pesos = {"Genero" :0.5, "Artista" :1}
+def crearPlaylist(catalogo_, preferencias_, pesos_):
+    # Para medir "cerca" en las características numéricas necesitamos la desviación del catálogo
+    desviaciones = {}
+    for caracteristica, valor in preferencias_.items():
+        if isinstance(valor, (int, float)):         # si la preferencia es un número, es una característica numérica
+            datos = [c[caracteristica] for c in catalogo_.values() if c.get(caracteristica) is not None]
+            desviaciones[caracteristica] = pstdev(datos)
 
-def crearPlaylist(catalogo_, preferencias_, pesos_):    #Creo una función para que simplemente importando el archivo podaís acceder a ella
     puntos = {}
-    for cancion in catalogo_:               #Crea una diccionario con todas las canciones
-        puntos[cancion] = 0                #Todas las canciones empiezan con 0 puntos
+    for cancion in catalogo_:
+        puntos[cancion] = 0
 
-    for cancion in catalogo_:                                  #Para cada canción comprueba si coinciden las preferencias las características de la canción
+    for cancion in catalogo_:
         for caracteristica, valor in preferencias_.items():
-            if catalogo_[cancion].get(caracteristica) == valor:     #.get por si alguna canción le falta alguna característica
+            dato = catalogo_[cancion].get(caracteristica)
+            if dato is None:                        # a la canción le falta este dato
+                continue
+
+            if caracteristica in desviaciones:      # numérica: puntúa según lo cerca que esté
+                cercania = max(0, 1 - abs(dato - valor) / desviaciones[caracteristica])
+                puntos[cancion] += pesos_[caracteristica] * cercania
+            elif dato == valor:                     # texto: puntúa solo si coincide
                 puntos[cancion] += pesos_[caracteristica]
 
-
-    canciones_ordenadas = dict(sorted(puntos.items(), key=lambda item: item[1], reverse=True))   #Ordena el diccionario en función de las puntuaciones, orden descendente (reverse = True)
-    Playlist = list(canciones_ordenadas)                         #Crea la Playlist cogiendo los keys (canciones) ya ordenadas en el dicionario
+    canciones_ordenadas = dict(sorted(puntos.items(), key=lambda item: item[1], reverse=True))
+    Playlist = list(canciones_ordenadas)
 
     return Playlist
-
-#print(crearPlaylist(catalogo, preferencias, pesos))      #Para probar
