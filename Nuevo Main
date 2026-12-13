@@ -3,6 +3,7 @@ import G2_algoritmo_de_coincidencias
 import G3_pesos
 import G4_interfaz_preferencias
 import G5_Playlist_a_Spotify
+load_dotenv()
 
 TAMANIO_PLAYLIST = 20
 
@@ -17,7 +18,7 @@ def main():
     print("Canciones cargadas:", len(catalogo))
 
     # 1. El usuario valora canciones
-    valoraciones = G4_interfaz_preferencias.pedir_valoraciones(catalogo)
+    valoraciones = G4_interfaz_preferencias.CrearPreferencias(catalogo)
     print("Te gustan:", valoraciones["gustan"])
     print("No te gustan:", valoraciones["no_gustan"])
 
