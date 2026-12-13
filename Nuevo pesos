@@ -1,0 +1,33 @@
+from collections import Counter
+
+DESCONOCIDOS = (None, "Desconocido")
+
+
+def frecuencias(canciones, grupo):
+    """Fracción de canciones que tienen cada valor del grupo."""
+    valores = [c.get(grupo) for c in canciones if c.get(grupo) not in DESCONOCIDOS]
+    cuenta = Counter(valores)
+    return {valor: n / len(canciones) for valor, n in cuenta.items()}
+
+
+def crear_perfil(catalogo, valoraciones, grupos=("Genero", "Artista")):
+    gustan = [catalogo[t] for t in valoraciones.get("gustan", [])]
+    no_gustan = [catalogo[t] for t in valoraciones.get("no_gustan", [])]
+
+    preferencias, pesos = {}, {}
+    if not gustan:
+        return preferencias, pesos
+
+    for grupo in grupos:
+        a_favor = frecuencias(gustan, grupo)
+        en_contra = frecuencias(no_gustan, grupo) if no_gustan else {}
+        if not a_favor:
+            continue
+
+        puntos = {v: f - en_contra.get(v, 0) for v, f in a_favor.items()}
+
+        mejor = max(puntos, key=puntos.get)
+        preferencias[grupo] = mejor
+        pesos[grupo] = max(puntos[mejor], 0)
+
+    return preferencias, pesos
