@@ -18,7 +18,7 @@ def main():
     print("Canciones cargadas:", len(catalogo))
 
     # 1. El usuario valora canciones
-    valoraciones = G4_interfaz_preferencias.pedir_valoraciones(catalogo)
+    valoraciones = G4_interfaz_preferencias.CrearPreferencias(catalogo)
     print("Te gustan:", valoraciones["gustan"])
     print("No te gustan:", valoraciones["no_gustan"])
 
