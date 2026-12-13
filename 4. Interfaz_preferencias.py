@@ -151,7 +151,7 @@ def CrearPreferencias(datos):
             estado.pack(side="left", padx=8)
             etiquetas_estado[cancion["Cancion"]] = estado
             # Registra si al usuario le gusta o no la canción.
-            ttk.Button(botones,text="Me gusta", command=lambda nombre=cancion["Cancion"]: valorar(nombre, True).pack(side="left", padx=3)
+            ttk.Button(botones,text="Me gusta", command=lambda nombre=cancion["Cancion"]: valorar(nombre, True)).pack(side="left", padx=3)
             ttk.Button( botones, text="No me gusta", command=lambda nombre=cancion["Cancion"]: valorar(nombre, False)).pack(side="left", padx=3)
 
         boton_siguiente.config(command=comprobar_tanda)
