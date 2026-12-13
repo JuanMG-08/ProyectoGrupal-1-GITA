@@ -1,10 +1,12 @@
 #Alberto
-"""Recomendador por contenido para las valoraciones de G4. Solo usa Python estándar.
+"""Recomendador por afinidad con las canciones favoritas.
 
-    canciones = recomendar(catalogo, valoraciones, n=20, modo="parecidas")
+    canciones = recomendar(catalogo, valoraciones, n=20)
+    orden, pesos_ajustados = clasificar(catalogo, valoraciones)
 
-El resultado son claves del catálogo. Para consultar las puntuaciones y los pesos
-ajustados, usa clasificar(catalogo, valoraciones, modo=...).
+Las canciones rechazadas sirven para ajustar los pesos de las características.
+La nota de cada candidata depende de su parecido con las favoritas.
+Todas las grabaciones ya valoradas quedan fuera de las recomendaciones.
 """
 
 import csv
@@ -24,11 +26,6 @@ pesos = {
     "Anio": 0.07,
     "Duracion_min": 0.04,
 }
-
-# "diferentes" penaliza alejarse de las rechazadas (lectura literal).
-# "parecidas" penaliza parecerse a las rechazadas.
-MODO_RECHAZO = "diferentes"
-PENALIZACION = 0.65
 
 # Usamos los nombres de G1 para los campos del catálogo y los del CSV para el resto.
 GRUPOS = {
@@ -164,52 +161,42 @@ def _parecido(a, b, ponderaciones):
     return total / max(disponible, 0.75)
 
 
-def clasificar(catalogo, valoraciones, *, pesos_base=None, modo=MODO_RECHAZO,
-               archivo_csv=None, penalizacion=PENALIZACION):
-    """Devuelve (lista de pares título/puntuación, pesos utilizados).
-
-    La puntuación ordena las canciones y no es una probabilidad de acierto.
-    Se puede indicar una ruta de CSV si no está al lado de este módulo.
-    """
-    if modo not in ("parecidas", "diferentes"):
-        raise ValueError("El modo debe ser 'parecidas' o 'diferentes'.")
-    if not 0 <= penalizacion <= 1:
-        raise ValueError("La penalización debe estar entre 0 y 1.")
-
+def clasificar(catalogo, valoraciones, *, pesos_base=None, archivo_csv=None):
+    """Devuelve los pares de título y puntuación ordenados y los pesos utilizados."""
     fichas = _preparar(catalogo, archivo_csv)
-    # Si una grabación recibe votos contradictorios, prevalece el rechazo.
+
     def recoger(clave):
         return {fichas[t]["grabacion"]: fichas[t]
                 for t in valoraciones.get(clave, []) if t in fichas}
 
+    si = recoger("gustan")
     no = recoger("no_gustan")
-    si = {k: v for k, v in recoger("gustan").items() if k not in no}
-    favoritas, rechazadas = list(si.values()), list(no.values())
+    # Los votos opuestos se anulan, pero la grabación sigue excluida de la playlist.
+    favoritas = [si[codigo] for codigo in si if codigo not in no]
+    rechazadas = [no[codigo] for codigo in no if codigo not in si]
     ajustados = calcular_pesos(favoritas, rechazadas, pesos_base)
     if not favoritas:
         return [], ajustados
-
-    def comparar(candidata, referencias):
-        valores = [_parecido(candidata, ref, ajustados) for ref in referencias]
-        return [v for v in valores if v is not None]
 
     mejores = {}
     for titulo, candidata in fichas.items():
         codigo = candidata["grabacion"]
         if codigo in si or codigo in no:
             continue
-        afinidades = sorted(comparar(candidata, favoritas), reverse=True)
-        if not afinidades or afinidades[0] <= 0:
+
+        afinidades = []
+        for favorita in favoritas:
+            parecido = _parecido(candidata, favorita, ajustados)
+            if parecido is not None:
+                afinidades.append(parecido)
+        if not afinidades:
             continue
-        # Se conserva la afinidad con gustos distintos, sin promediar todo
-        # el perfil en un solo estilo. Se usan hasta tres favoritas cercanas.
-        cercanas = afinidades[:3]
+
+        # 70 % del mejor parecido y 30 % de la media de los tres mejores disponibles.
+        cercanas = sorted(afinidades, reverse=True)[:3]
         nota = 0.7 * cercanas[0] + 0.3 * sum(cercanas) / len(cercanas)
-        negativas = comparar(candidata, rechazadas)
-        if negativas:
-            similitud = max(negativas)
-            motivo_penalizacion = similitud if modo == "parecidas" else 1 - similitud
-            nota *= 1 - penalizacion * motivo_penalizacion
+
+        # Si hay varias ediciones, conservar la que obtenga mejor nota.
         if nota > 0 and (codigo not in mejores or nota > mejores[codigo][1]):
             mejores[codigo] = (titulo, nota)
 
@@ -217,11 +204,10 @@ def clasificar(catalogo, valoraciones, *, pesos_base=None, modo=MODO_RECHAZO,
     return orden, ajustados
 
 
-def recomendar(catalogo, valoraciones, n=20, *, pesos_base=None,
-               modo=MODO_RECHAZO, archivo_csv=None, penalizacion=PENALIZACION):
-    """Devuelve como máximo n títulos nuevos, ordenados por afinidad."""
+def recomendar(catalogo, valoraciones, n=20, *, pesos_base=None, archivo_csv=None):
+    """Devuelve hasta n títulos ordenados por afinidad."""
     if not isinstance(n, int) or n < 0:
         raise ValueError("n debe ser un entero no negativo.")
     orden, _ = clasificar(catalogo, valoraciones, pesos_base=pesos_base,
-                          modo=modo, archivo_csv=archivo_csv, penalizacion=penalizacion)
+                          archivo_csv=archivo_csv)
     return [titulo for titulo, _ in orden[:n]]
