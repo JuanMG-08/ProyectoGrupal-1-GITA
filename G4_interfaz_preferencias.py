@@ -178,7 +178,6 @@ from PIL import Image, ImageTk
 
 
 def CrearPreferencias(datos):
-    # Prepara las canciones del catálogo que tengan enlace de Spotify.
     canciones = []
 
     for nombre, informacion in datos.items():
@@ -211,10 +210,11 @@ def CrearPreferencias(datos):
 
     ventana = tk.Tk()
     ventana.title("Descubre tu música")
-    ventana.geometry("760x540")
-    ventana.resizable(False, False)
+    ventana.geometry("850x740")
+    ventana.minsize(760, 650)
+    ventana.resizable(True, True)
 
-    panel = ttk.Frame(ventana, padding=8)
+    panel = ttk.Frame(ventana, padding=10)
     panel.pack(fill="both", expand=True)
 
     ttk.Label(
@@ -229,9 +229,9 @@ def CrearPreferencias(datos):
     ).pack(anchor="w", pady=(2, 5))
 
     progreso = ttk.Label(panel, text="")
-    progreso.pack(anchor="w", pady=(0, 5))
+    progreso.pack(anchor="w", pady=(0, 6))
 
-    # Crea el área desplazable para las tarjetas.
+    # Área desplazable para las tarjetas.
     contenedor_lista = ttk.Frame(panel)
     contenedor_lista.pack(fill="both", expand=True)
 
@@ -241,7 +241,6 @@ def CrearPreferencias(datos):
         orient="vertical",
         command=lienzo.yview
     )
-
     lienzo.configure(yscrollcommand=barra_desplazamiento.set)
 
     barra_desplazamiento.pack(side="right", fill="y")
@@ -263,7 +262,6 @@ def CrearPreferencias(datos):
     lista_canciones.bind("<Configure>", actualizar_area_desplazable)
     lienzo.bind("<Configure>", ajustar_ancho_tarjetas)
 
-    # Permite desplazarse con la rueda del ratón.
     def desplazar_rueda(event):
         lienzo.yview_scroll(int(-event.delta / 120), "units")
 
@@ -278,11 +276,10 @@ def CrearPreferencias(datos):
     lienzo.bind_all("<Button-5>", desplazar_rueda_linux_abajo)
 
     boton_siguiente = ttk.Button(panel, text="Enviar valoraciones")
-    boton_siguiente.pack(anchor="e", pady=(5, 0))
+    boton_siguiente.pack(anchor="e", pady=(6, 0))
     boton_siguiente.state(["disabled"])
 
     def obtener_portada(enlace_spotify):
-        # Consulta Spotify para encontrar la portada de la canción.
         url_oembed = (
             "https://open.spotify.com/oembed?url="
             + urllib.parse.quote(enlace_spotify, safe="")
@@ -296,7 +293,6 @@ def CrearPreferencias(datos):
         with urllib.request.urlopen(solicitud, timeout=5) as respuesta:
             datos_oembed = json.loads(respuesta.read().decode("utf-8"))
 
-        # Descarga y reduce la portada.
         solicitud_imagen = urllib.request.Request(
             datos_oembed["thumbnail_url"],
             headers={"User-Agent": "Mozilla/5.0"}
@@ -305,22 +301,19 @@ def CrearPreferencias(datos):
         with urllib.request.urlopen(solicitud_imagen, timeout=5) as respuesta:
             imagen = Image.open(BytesIO(respuesta.read()))
 
-        imagen.thumbnail((55, 55))
+        imagen.thumbnail((70, 70))
         return ImageTk.PhotoImage(imagen)
 
     def valorar(nombre_cancion, gusta):
-        # Guarda el voto y permite cambiarlo antes de avanzar.
         valoraciones[nombre_cancion] = gusta
         etiquetas_estado[nombre_cancion].config(
             text="Te gusta" if gusta else "No te gusta"
         )
 
-        # Activa el botón cuando se han valorado todas las canciones.
         if len(valoraciones) == len(tanda_actual):
             boton_siguiente.state(["!disabled"])
 
     def comprobar_tanda():
-        # Guarda cada título según su valoración.
         for cancion in tanda_actual:
             nombre = cancion["Cancion"]
 
@@ -329,7 +322,6 @@ def CrearPreferencias(datos):
             else:
                 resultados["no_gustan"].append(nombre)
 
-        # Termina cuando hay cinco canciones favoritas.
         if len(resultados["gustan"]) >= 5:
             messagebox.showinfo(
                 "¡Listo!",
@@ -338,7 +330,6 @@ def CrearPreferencias(datos):
             ventana.destroy()
             return
 
-        # Comprueba que queden otras cinco canciones sin mostrar.
         disponibles = [
             cancion for cancion in canciones
             if cancion["Cancion"] not in canciones_mostradas
@@ -358,11 +349,9 @@ def CrearPreferencias(datos):
     def mostrar_tanda():
         nonlocal tanda_actual, valoraciones, etiquetas_estado
 
-        # Borra las tarjetas de la tanda anterior.
         for elemento in lista_canciones.winfo_children():
             elemento.destroy()
 
-        # Elige cinco canciones que no se hayan mostrado antes.
         disponibles = [
             cancion for cancion in canciones
             if cancion["Cancion"] not in canciones_mostradas
@@ -370,7 +359,6 @@ def CrearPreferencias(datos):
 
         tanda_actual = random.sample(disponibles, 5)
 
-        # Marca los títulos para evitar que se repitan.
         canciones_mostradas.update(
             cancion["Cancion"] for cancion in tanda_actual
         )
@@ -383,20 +371,19 @@ def CrearPreferencias(datos):
         )
 
         for numero, cancion in enumerate(tanda_actual, start=1):
-            # Crea una tarjeta baja con una sola fila de contenido.
+            # Tarjeta más alta para que quepan todos sus controles.
             tarjeta = ttk.LabelFrame(
                 lista_canciones,
                 text=f"Canción {numero}",
-                padding=4,
-                height=78
+                padding=6,
+                height=118
             )
-            tarjeta.pack(fill="x", pady=2)
+            tarjeta.pack(fill="x", pady=4)
             tarjeta.pack_propagate(False)
 
             contenido = ttk.Frame(tarjeta)
             contenido.pack(fill="both", expand=True)
 
-            # Muestra la portada; si falla, muestra un recuadro pequeño.
             try:
                 portada = obtener_portada(cancion["Enlace"])
                 imagenes.append(portada)
@@ -404,65 +391,59 @@ def CrearPreferencias(datos):
                 ttk.Label(
                     contenido,
                     image=portada
-                ).pack(side="left", padx=(0, 8))
+                ).pack(side="left", padx=(0, 10))
             except Exception:
                 ttk.Label(
                     contenido,
-                    text="Sin portada",
-                    width=10
-                ).pack(side="left", padx=(0, 8))
+                    text="Portada no disponible",
+                    width=18
+                ).pack(side="left", padx=(0, 10))
 
-            # Agrupa el título, artista y enlace para escuchar.
             datos_cancion = ttk.Frame(contenido)
-            datos_cancion.pack(side="left", fill="x", expand=True)
+            datos_cancion.pack(side="left", fill="both", expand=True)
 
             ttk.Label(
                 datos_cancion,
                 text=cancion["Cancion"],
-                font=("Arial", 10, "bold")
+                font=("Arial", 11, "bold"),
+                wraplength=390
             ).pack(anchor="w")
 
             ttk.Label(
                 datos_cancion,
-                text=f"Artista: {cancion['Artista']}"
-            ).pack(anchor="w")
+                text=f"Artista: {cancion['Artista']}",
+                wraplength=390
+            ).pack(anchor="w", pady=(2, 4))
 
             ttk.Button(
                 datos_cancion,
                 text="Escuchar en Spotify",
                 command=lambda url=cancion["Enlace"]: webbrowser.open(url)
-            ).pack(anchor="w", pady=(2, 0))
+            ).pack(anchor="w")
 
-            # Coloca el estado y los votos a la derecha.
             botones = ttk.Frame(contenido)
-            botones.pack(side="right", padx=(5, 0))
+            botones.pack(side="right", padx=(8, 0))
 
             estado = ttk.Label(botones, text="Sin valorar")
-            estado.pack(pady=(0, 3))
+            estado.pack(pady=(0, 5))
             etiquetas_estado[cancion["Cancion"]] = estado
 
-            fila_botones = ttk.Frame(botones)
-            fila_botones.pack()
-
             ttk.Button(
-                fila_botones,
+                botones,
                 text="Me gusta",
                 command=lambda nombre=cancion["Cancion"]: valorar(nombre, True)
-            ).pack(side="left", padx=2)
+            ).pack(fill="x", pady=2)
 
             ttk.Button(
-                fila_botones,
+                botones,
                 text="No me gusta",
                 command=lambda nombre=cancion["Cancion"]: valorar(nombre, False)
-            ).pack(side="left", padx=2)
+            ).pack(fill="x", pady=2)
 
         boton_siguiente.config(command=comprobar_tanda)
         boton_siguiente.state(["disabled"])
-
-        # Vuelve al inicio de la lista al cargar una tanda nueva.
         lienzo.yview_moveto(0)
 
-    # Conserva las valoraciones si el usuario cierra la ventana.
     ventana.protocol("WM_DELETE_WINDOW", ventana.destroy)
 
     mostrar_tanda()
