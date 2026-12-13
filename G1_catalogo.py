@@ -1,7 +1,8 @@
 #Javi
 import csv
+path = r"C:\Users\juanm\Downloads\tracks.csv"
 
-def construirCatalogoDesdeCsv(nombre_archivo_csv="tracks.csv"):    # Función que lee el CSV y devuelve el diccionario 'catalogo'
+def construirCatalogoDesdeCsv(nombre_archivo_csv):    # Función que lee el CSV y devuelve el diccionario 'catalogo'
     diccionario_catalogo = {}                                      # Diccionario final donde se guardarán todas las canciones
 
     with open(nombre_archivo_csv, mode="r", encoding="utf-8") as archivo_csv_spotify:   # Abre 'tracks.csv' permitiendo tildes y eñes
@@ -53,10 +54,9 @@ def construirCatalogoDesdeCsv(nombre_archivo_csv="tracks.csv"):    # Función qu
     return diccionario_catalogo
 
 
-catalogo = construirCatalogoDesdeCsv()    # Variable global lista para que el resto del grupo haga: from catalogo import catalogo
+catalogo = construirCatalogoDesdeCsv(path)    # Variable global lista para que el resto del grupo haga: from catalogo import catalogo
 
 if __name__ == "__main__":                # Bloque de prueba: solo se ejecuta si lanzas este archivo directamente
     print("Total de canciones cargadas en catalogo:", len(catalogo))
     for nombre_cancion in list(catalogo)[:3]:
         print(nombre_cancion, "->", catalogo[nombre_cancion])
-
