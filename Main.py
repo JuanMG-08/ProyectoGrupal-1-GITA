@@ -1,9 +1,8 @@
 import G1_catalogo
-import G2_algoritmo_de_coincidencias
-import G3_pesos
-import G4_interfaz_preferencias
+import G2_interfaz_y_valoraciones
+import G3_preferencias_y_pesos
+import G4_algoritmo_de_coincidencias
 import G5_Playlist_a_Spotify
-load_dotenv()
 
 TAMANIO_PLAYLIST = 20
 
@@ -18,12 +17,12 @@ def main():
     print("Canciones cargadas:", len(catalogo))
 
     # 1. El usuario valora canciones
-    valoraciones = G4_interfaz_preferencias.CrearPreferencias(catalogo)
+    valoraciones = G2_interfaz_y_valoraciones.CrearPreferencias(catalogo)
     print("Te gustan:", valoraciones["gustan"])
     print("No te gustan:", valoraciones["no_gustan"])
 
     # 2. Se crea el perfil a partir de las valoraciones
-    preferencias, pesos = G3_pesos.crear_perfil(catalogo, valoraciones)
+    preferencias, pesos = G3_preferencias_y_pesos.crear_perfil(catalogo, valoraciones)
     if not preferencias:
         print("No hay suficientes datos para crear tu perfil.")
         return
@@ -31,7 +30,7 @@ def main():
     print("Pesos:", pesos)
 
     # 3. Se puntúa el catálogo y se ordena
-    playlist = G2_algoritmo_de_coincidencias.crearPlaylist(catalogo, preferencias, pesos)
+    playlist = G4_algoritmo_de_coincidencias.crearPlaylist(catalogo, preferencias, pesos)
 
     # 4. Quitamos las ya valoradas y nos quedamos con las mejores
     ya_valoradas = set(valoraciones["gustan"]) | set(valoraciones["no_gustan"])
