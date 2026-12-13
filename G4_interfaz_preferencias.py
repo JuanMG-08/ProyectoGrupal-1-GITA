@@ -1,17 +1,17 @@
 #Jairo
 
-import json #carga herramientas para leer 
+import json #carga herramientas para leer JSON que devuelve Spotify al consultar una portada
 import random
 import tkinter as tk
 import urllib.request
 import urllib.parse
 import webbrowser
 from io import BytesIO
-from tkinter import ttk, messagebox
-from PIL import Image, ImageTk
-def CrearPreferencias(datos):
+from tkinter import ttk, messagebox #tk genera ventanas, ttk controles con un aspecto más actual, messagebox sirve para mostrar avisos
+from PIL import Image, ImageTk #biblioteca que procesa imágenes en tkinter
+def CrearPreferencias(datos): #funcion de la interfaz
     canciones = []
-    for nombre, informacion in datos.items():
+    for nombre, informacion in datos.items(): #recorre el catálogo, nombre es la clave de la canción, información es el diccionario
         enlace = informacion.get("Enlace", "").strip()
         if enlace:
             canciones.append({
