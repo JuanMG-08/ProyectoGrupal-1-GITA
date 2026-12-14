@@ -6,7 +6,7 @@ def crearPlaylist(catalogo_, preferencias_, pesos_):
     desviaciones = {}
     for caracteristica, valor in preferencias_.items():
         if isinstance(valor, (int, float)):         # si la preferencia es un número, es una característica numérica
-            datos = [c[caracteristica] for c in catalogo_.values() if c.get(caracteristica) is not None]
+            datos = [c[caracteristica] for c in catalogo_.values() if c.get(caracteristica) is not None] #cercania = max(0, 1 - |dato - valor| / desviación)
             desviaciones[caracteristica] = pstdev(datos)
 
     puntos = {}
